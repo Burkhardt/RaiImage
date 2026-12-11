@@ -49,17 +49,10 @@ public class ImageMagickTests
 
 	private static RaiPath CreateConfiguredCloudRoot([CallerMemberName] string testName = "")
 	{
-		foreach (var provider in new[] { "OneDrive", "Dropbox", "GoogleDrive", "ICloudDrive" })
-		{
-			string? configured = Os.Config?.Cloud?[provider];
-			if (string.IsNullOrWhiteSpace(configured)) continue;
-			var providerRoot = new RaiPath(configured);
-			if (!providerRoot.Exists()) continue;
-			return (providerRoot / "RAIkeep" / "raiimage-tests" / "cr022" /
-				$"{SanitizeSegment(testName)}-{Guid.NewGuid():N}").mkdir();
-		}
-		Assert.Skip("No configured CloudDrive is available for the CR022 RaiImage pathname test.");
-		throw new InvalidOperationException("Assert.Skip did not terminate the test.");
+		var provider = Os.TestMediaCloud;
+		if (provider is null || !Os.CloudRoot(provider).Exists())
+			Assert.Skip("The CR022 pathname test requires an available TestMediaCloud.");
+		return (Os.CloudRoot(provider) / $"RAIkeep.Test.{SanitizeSegment(testName)}-{Guid.NewGuid():N}").mkdir();
 	}
 
 	private static void Cleanup(RaiPath root)
