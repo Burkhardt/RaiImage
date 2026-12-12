@@ -1,10 +1,10 @@
 # RaiImage
 
-## 4.7.6
+## 4.7.7
 
-RaiImage 4.7.6 aligns with the coordinated RAIkeep 4.7.6 release. The CR022 pathname test now requires an explicit TestMediaCloud provider and skips when unavailable.
+RaiImage 4.7.7 updates language service cache configuration and compiler settings for the RaiImage and RaiImage.Tests projects.
 
-Latest release notes: [RaiImage 4.7.6 release notes](https://github.com/Burkhardt/RAIkeep/blob/main/doc/releases/v4.x/RaiImage_RELEASE_NOTES_4.x.md#476).
+Latest release notes: [RaiImage 4.7.7 release notes](https://github.com/Burkhardt/RAIkeep/blob/main/doc/releases/v4.x/RaiImage_RELEASE_NOTES_4.x.md#477).
 
 ## Previous Versions
 
@@ -15,13 +15,13 @@ For release notes and changelogs of earlier releases, see the [RaiImage 4.x Rele
 ### .NET CLI
 
 ```bash
-dotnet add package RaiImage --version 4.7.6
+dotnet add package RaiImage --version 4.7.7
 ```
 
 ### PackageReference
 
 ```xml
-<PackageReference Include="RaiImage" Version="4.7.6" />
+<PackageReference Include="RaiImage" Version="4.7.7" />
 ```
 
 RaiImage manages image files in directory trees across local and cloud-backed folders on Windows, macOS, and Linux.
