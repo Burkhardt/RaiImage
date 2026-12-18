@@ -9,7 +9,7 @@
 		<Description>Managing image files with meaningful elements in the image name and path.</Description>
 		<!--<PackageDescription>Handling
 		of files and system calls</PackageDescription>-->
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<PackageTags>ImageFile, ImageTreeFile, ImageTypes, Pane, Panes, Src</PackageTags>
@@ -26,7 +26,6 @@
 	<ItemGroup>
 		<PackageReference Include="System.Drawing.Common" Version="10.0.5" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="System.IO.FileSystem.AccessControl" Version="5.0.0" />
 		<None Include="README.md" Pack="true" PackagePath="\" />
 		<None Include="HardCastle.png" Pack="true" PackagePath="" />
 	</ItemGroup>

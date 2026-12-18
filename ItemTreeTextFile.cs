@@ -156,7 +156,8 @@ public class ItemTreeTextFile : TextFile
 	protected static string ComposeStem(string itemId, string nameExt)
 		=> ComposeStem(itemId, NoItemNumber, nameExt);
 
-	protected static string ComposeStem(string itemId, int itemNumber, string nameExt)
+	/// <summary>Compose the validated ItemTree stem without a file extension.</summary>
+	public static string ComposeStem(string itemId, int itemNumber, string nameExt)
 	{
 		var id = ValidateItemId(itemId);
 		var number = ValidateItemNumber(itemNumber);

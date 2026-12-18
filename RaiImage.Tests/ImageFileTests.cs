@@ -2,6 +2,17 @@ using OsLib;
 namespace RaiImage.Tests;
 public class ImageFileTests
 {
+	[Theory]
+	[InlineData("Westvi2602", "")]
+	[InlineData("Westvi2602_Concert", "")]
+	[InlineData("Westvi2602_Concert.mp4", "mp4")]
+	public void TreeFileReportsEmptyExtensionOnlyWhenMissing(string filename, string expected)
+	{
+		var image = new ImageTreeFile("/tmp/root/" + filename);
+		Assert.Equal(expected, image.Ext);
+		Assert.Equal(expected, image.NameAndExt.Ext);
+	}
+
 	[Fact]
 	public void LegacyConvention_ParsesAllComponents()
 	{
