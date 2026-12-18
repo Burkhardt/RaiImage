@@ -332,9 +332,10 @@ namespace RaiImage
 			PathConventionType convention)
 		{
 			ArgumentNullException.ThrowIfNull(imageTreeRoot);
-			return new ImageTreeFile(
-				new ItemTreePath(imageTreeRoot, subscriber, itemId, convention),
-				naming: namingConvention)
+			// Rendering requests supply a source stem (e.g. AfricanPicnic_01).
+			// Preserve subscriber validation, then parse the stem before choosing a home.
+			var source = new ItemTreePath(imageTreeRoot, subscriber, itemId, convention);
+			return new ImageTreeFile(source.RootPath, source.ItemId, namingConvention, convention)
 				.SelectFirstExistingFile(sourceExtensions, subscriber);
 		}
 

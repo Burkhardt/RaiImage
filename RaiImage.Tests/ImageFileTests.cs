@@ -220,8 +220,10 @@ public class ImageFileTests
 		var sut = new ImageFile(
 			"/tmp/root/471100_003_FullSizeHQ,Himmelblau,TilesZoomLevel3-37.webp",
 			ImageNamingConvention.Structured);
-		var prefix = $"{sut.ItemId}_{sut.ImageNumber:D3}_{sut.NameExt}";
-		Assert.Equal("471100_003_FullSizeHQ", prefix);
+		Assert.Equal("471100", sut.ItemId);
+		Assert.Equal(3, sut.ImageNumber);
+		Assert.Equal("FullSizeHQ", sut.NameExt);
+		const string prefix = "471100_003_FullSizeHQ";
 		// A glob of "471100_003_FullSizeHQ,*" would match any color/tile variant
 		Assert.StartsWith(prefix + ",", sut.NameWithExtension);
 	}

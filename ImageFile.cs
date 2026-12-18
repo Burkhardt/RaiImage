@@ -709,6 +709,19 @@ namespace RaiImage
 			: this(new RaiPath(path), name, nameExt, ext)
 		{
 		}
+		// A chosen home supplies the complete ID. Parsing the composed name would
+		// reinterpret underscores inside the ID as rendering or sequence delimiters.
+		private protected ImageFile(ItemTreePath home, string rendering, string ext, ImageNamingConvention naming)
+			: base(home.RootPath)
+		{
+			itemId = home.ItemId;
+			nameExt = ImageTreeUnicode.Normalize(rendering ?? string.Empty);
+			namingConvention = naming;
+			conventionActive = true;
+			name = Name;
+			Ext = ext;
+		}
+
 		public ImageFile(RaiPath path, string name, string nameExt, string ext)
 			: base(path, string.IsNullOrEmpty(nameExt) ? name : $"{name}_{nameExt}", ext)
 		{
@@ -910,14 +923,11 @@ namespace RaiImage
 			string nameExt = "",
 			string ext = "",
 			ImageNamingConvention naming = ImageNamingConvention.ItemTemplate)
-			: this(
-				(itemPath ?? throw new ArgumentNullException(nameof(itemPath))).RootPath,
-				itemPath.ItemId,
-				nameExt,
-				ext,
-				itemPath.Convention,
-				naming)
+			: base(itemPath ?? throw new ArgumentNullException(nameof(itemPath)), nameExt, ext, naming)
 		{
+			Convention = itemPath.Convention;
+			// A subscriber root may itself end with the same bucket names.
+			base.Path = itemPath.RootPath;
 		}
 
 		/// <summary>

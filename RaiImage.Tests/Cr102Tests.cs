@@ -6,6 +6,19 @@ namespace RaiImage.Tests;
 public class Cr102Tests
 {
 	[Fact]
+	public void ExplicitHomeKeepsRepeatedBucketsAndNumericRendering()
+	{
+		var root = new RaiPath(AppContext.BaseDirectory) / "Show_201" / "Show_201";
+		var home = new ItemTreePath(root, "Show_201");
+		var file = new ImageTreeFile(home, "123_Poster", "jpg");
+		Assert.Equal("Show_201", file.ItemId);
+		Assert.Equal("123_Poster", file.NameExt);
+		Assert.Equal(-1, file.ImageNumber);
+		Assert.Equal(home.SubdirRoot.FullPath, file.SubdirRoot.FullPath);
+		Assert.Equal("Show_201_123_Poster.jpg", file.NameWithExtension);
+	}
+
+	[Fact]
 	public void NativeNamingMatchesSharedFixtures()
 	{
 		var root = new RaiPath(AppContext.BaseDirectory);
@@ -17,6 +30,21 @@ public class Cr102Tests
 			var tree = new ItemTreePath(root, (string)row[0]!);
 			Assert.Equal((string)row[1]!, tree.Topdir.Segments.Single());
 			Assert.Equal((string)row[2]!, tree.Subdir.Segments.Single());
+		}
+		foreach (var row in cases["renditions"]!)
+		{
+			var home = new ItemTreePath(root, (string)row[0]!);
+			foreach (var naming in new[] { ImageNamingConvention.ItemTemplate, ImageNamingConvention.Structured })
+			{
+				var file = naming == ImageNamingConvention.ItemTemplate
+					? new ImageTreeFile(home, (string)row[1]!, (string)row[2]!)
+					: new ImageTreeFile(home, (string)row[1]!, (string)row[2]!, naming);
+				Assert.Equal(home.ItemId, file.ItemId);
+				Assert.Equal((string)row[1]!, file.NameExt);
+				Assert.Equal(-1, file.ImageNumber);
+				Assert.Equal(home.SubdirRoot.FullPath, file.SubdirRoot.FullPath);
+				Assert.Equal(root.FullPath + (string)row[3]!, file.FullName);
+			}
 		}
 		foreach (var bad in cases["invalid"]!)
 			Assert.ThrowsAny<ArgumentException>(() => new ItemTreeTextFile(root, (string)bad!, "album", "json"));
