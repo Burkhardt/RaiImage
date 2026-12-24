@@ -107,11 +107,7 @@ Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
 Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 
 [metadataReferences]
-../
- ../
-  OsLib/obj/Debug/net11.0/ref/OsLib.dll
-  RaiUtils/obj/Debug/net11.0/ref/RaiUtils.dll
- obj/Debug/net11.0/ref/RaiImage.dll
+../obj/Debug/net11.0/ref/RaiImage.dll
 <NUGET>/
  microsoft.applicationinsights/2.23.0/lib/netstandard2.0/Microsoft.ApplicationInsights.dll
  microsoft.bcl.asyncinterfaces/6.0.0/lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll
@@ -133,6 +129,8 @@ Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
   testhost.dll
  microsoft.win32.systemevents/10.0.5/lib/net10.0/Microsoft.Win32.SystemEvents.dll
  newtonsoft.json/13.0.4/lib/net6.0/Newtonsoft.Json.dll
+ oslibcore/5.0.1/lib/net11.0/OsLib.dll
+ raiutils/5.0.1/lib/net11.0/RaiUtils.dll
  runprocessastask/1.2.4/lib/netstandard2.0/RunProcessAsTask.dll
  system.drawing.common/10.0.5/lib/net10.0/
   System.Drawing.Common.dll
@@ -162,11 +160,7 @@ Microsoft.NET.Sdk/analyzers
 obj/Debug/net11.0/RaiImage.Tests.GeneratedMSBuildEditorConfig.editorconfig
 
 [projectReferences]
-../
- ../
-  OsLib/OsLib.csproj
-  RaiUtils/RaiUtils.csproj
- RaiImage.csproj
+../RaiImage.csproj
 
 [capabilities]
 CrossPlatformExecutable
