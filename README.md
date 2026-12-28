@@ -1,10 +1,10 @@
 # RaiImage
 
-## 5.1.3
+## 5.2.0
 
-Coordinated 5.1.3 release; public behavior is aligned with the synchronized platform.
+Coordinated 5.2.0 release; public behavior is aligned with the synchronized platform.
 
-Latest release notes: [RaiImage 5.1.3 release notes](https://github.com/Burkhardt/RAIkeep/blob/main/doc/releases/v5.x/RaiImage_RELEASE_NOTES_5.x.md#513).
+Latest release notes: [RaiImage 5.2.0 release notes](https://github.com/Burkhardt/RAIkeep/blob/main/doc/releases/v5.x/RaiImage_RELEASE_NOTES_5.x.md#520).
 
 ## Previous Versions
 
@@ -15,13 +15,13 @@ For release notes and changelogs of earlier releases, see the [RaiImage 4.x Rele
 ### .NET CLI
 
 ```bash
-dotnet add package RaiImage --version 5.1.3
+dotnet add package RaiImage --version 5.2.0
 ```
 
 ### PackageReference
 
 ```xml
-<PackageReference Include="RaiImage" Version="5.1.3" />
+<PackageReference Include="RaiImage" Version="5.2.0" />
 ```
 
 RaiImage manages image files in directory trees across local and cloud-backed folders on Windows, macOS, and Linux.
