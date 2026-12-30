@@ -79,6 +79,8 @@ ImageTreeUnicode.cs
 ItemTreePath.cs
 ItemTreeTextFile.cs
 MediaContent.cs
+MediaRendition.cs
+MediaTreeRoot.cs
 MediaVisualComparison.cs
 PlantUml.cs
 PlantUmlCommand.cs

@@ -48,6 +48,10 @@ reimporting into an older tree. Values above 999 retain every digit; D3 does not
 promise lexicographic ordering across the next width boundary. Numbered diagram siblings and `ItemTreeTextFile` also use D3 so source, manifest,
 and SVG names stay aligned. Include these numbered paths in migration.
 
+## Media trees
+
+`MediaTreeRoot.Resolve(provider, tree, domain)` returns a flat tree for configured media roles and a domain-scoped Image tree for data providers. Use `new MediaRendition(treePath, itemId, preset, poster: true).PromoteAsync()` with `await` to copy the selected video and JPEG to the master names. The two verified writes are independent. The sources remain available for retry.
+
 ## cloud storage compatibility
 
 RaiImage is designed to work with OsLib cloud-root discovery and the current packaged support claim covers:

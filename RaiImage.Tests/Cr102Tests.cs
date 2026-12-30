@@ -5,6 +5,13 @@ namespace RaiImage.Tests;
 
 public class Cr102Tests
 {
+	private static JObject Fixtures()
+	{
+		using var input = new System.IO.StringReader(new TextFile(new RaiPath(AppContext.BaseDirectory), "cr102", "json").ReadAllText());
+		using var reader = new JsonTextReader(input) { DateParseHandling = DateParseHandling.None };
+		return JObject.Load(reader);
+	}
+
 	[Fact]
 	public void ExplicitHomeKeepsRepeatedBucketsAndNumericRendering()
 	{
@@ -18,13 +25,37 @@ public class Cr102Tests
 		Assert.Equal("Show_201_123_Poster.jpg", file.NameWithExtension);
 	}
 
+	[Theory]
+	[InlineData("LiveMediaCloud")]
+	[InlineData("TestMediaCloud")]
+	[InlineData("LiveDataCloud")]
+	[InlineData("TestDataCloud")]
+	public void CloudTreeRootsMatchLastroWithoutReadingMedia(string role)
+	{
+		if (!Os.IsConfigLoaded) Assert.Skip("No RAIkeep configuration.");
+		var provider = role switch
+		{
+			"LiveMediaCloud" => Os.LiveMediaCloud,
+			"TestMediaCloud" => Os.TestMediaCloud,
+			"LiveDataCloud" => Os.LiveDataCloud,
+			_ => Os.TestDataCloud
+		};
+		if (string.IsNullOrWhiteSpace(provider)) Assert.Skip($"No configured {role}.");
+		var cases = Fixtures();
+		var row = cases["cloudTrees"]!.Single(r => (string)r[0]! == role);
+		var expected = Os.CloudRoot(provider) / new RaiRelPath((string)row[3]!);
+		var tree = (string)row[2]!;
+		Assert.Equal(expected.FullPath, MediaTreeRoot.Resolve(provider, tree, (string)row[1]!).FullPath);
+		if (role.Contains("Media")) Assert.Equal(expected.FullPath, MediaTreeRoot.Resolve(provider, tree).FullPath);
+		else Assert.Throws<ArgumentException>(() => MediaTreeRoot.Resolve(provider, tree));
+		Assert.Throws<ArgumentException>(() => MediaTreeRoot.Resolve(provider, "../escape", "Studio"));
+	}
+
 	[Fact]
 	public void NativeNamingMatchesSharedFixtures()
 	{
 		var root = new RaiPath(AppContext.BaseDirectory);
-		using var input = new System.IO.StringReader(new TextFile(root, "cr102", "json").ReadAllText());
-		using var reader = new JsonTextReader(input) { DateParseHandling = DateParseHandling.None };
-		var cases = JObject.Load(reader);
+		var cases = Fixtures();
 		foreach (var row in cases["trees"]!)
 		{
 			var tree = new ItemTreePath(root, (string)row[0]!);
