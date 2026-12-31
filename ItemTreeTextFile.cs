@@ -170,7 +170,7 @@ public class ItemTreeTextFile : TextFile
 		? throw new ArgumentOutOfRangeException(nameof(itemNumber), "ItemNumber must be -1 (unset) or zero and greater.")
 		: itemNumber;
 
-	protected static string ValidateNameExt(string nameExt)
+	protected internal static string ValidateNameExt(string nameExt)
 	{
 		if (string.IsNullOrEmpty(nameExt))
 			return string.Empty;
@@ -191,7 +191,7 @@ public class ItemTreeTextFile : TextFile
 		return canonical;
 	}
 
-	protected static string ValidateExtension(string ext)
+	protected internal static string ValidateExtension(string ext)
 	{
 		var canonical = ImageTreeUnicode.Normalize(ext);
 		if (string.IsNullOrWhiteSpace(canonical)

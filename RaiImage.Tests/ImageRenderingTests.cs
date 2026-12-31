@@ -16,6 +16,44 @@ public class ImageRenderingTests : IDisposable
 		ImageMagick.MagickCommand = magickCommand;
 	}
 
+	[Theory]
+	[InlineData("NomsaSanDiegoState26_193")]
+	[InlineData("NomsaSanDiegoState26_160")]
+	[InlineData("NomsaSanDiegoState26_181")]
+	[InlineData("WinstonConcert26_201")]
+	[InlineData("RBVista26_201")]
+	[InlineData("Westvi2602")]
+	public void ExplicitHomeFindsOnlyLiteralSourceAndKeepsDerivativeInItsBucket(string id)
+	{
+		var root = NewTestRoot();
+		try
+		{
+			var home = new ItemTreePath(root / "images", "Dr2RAI", id);
+			home.SubdirRoot.mkdir();
+			var source = new ImageTreeFile(home, "", "", ImageNamingConvention.Structured);
+			new TextFile(new RaiFile(home.SubdirRoot, id + "_Large", "webp").FullName, "derivative");
+			new TextFile(new RaiFile(home.SubdirRoot, id + "_001", "png").FullName, "neighbor");
+			Assert.False(source.ExtendToFirstExistingFile("webp,png"));
+			var actual = new RaiFile(home.SubdirRoot, id.ToLowerInvariant(), "PNG");
+			new TextFile(actual.FullName, "source");
+			source.SelectFirstExistingFile();
+			Assert.Equal(actual.FullName, source.FullName);
+			Assert.Equal(id, source.ItemId);
+			Assert.Equal(-1, source.ImageNumber);
+			Assert.Equal(actual.FullName, new ImageTreeFile(home).SelectFirstExistingFile().FullName);
+
+			var tools = root / "tools";
+			tools.mkdir();
+			var script = CreateFakeMagickScript(tools, new RaiFile(root, "magick", "log").FullName);
+			ImageMagick.ImPath = tools;
+			ImageMagick.MagickCommand = new RaiFile(script).NameWithExtension;
+			var rendered = source.ApplyTemplate(new TemplateSetting { Name = "Small", Resize = "100x100>", Format = "webp" });
+			Assert.Equal(new RaiFile(home.SubdirRoot, id + "_Small", "webp").FullName, rendered.FullName);
+			Assert.True(rendered.Exists());
+		}
+		finally { Cleanup(root); }
+	}
+
 	[Fact]
 	public void ApplyTemplate_PreservesImageNumberInRenderedOutputNames()
 	{

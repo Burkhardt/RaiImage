@@ -13,6 +13,17 @@ public class Cr102Tests
 	}
 
 	[Fact]
+	public void ExplicitHomeRejectsInvalidRenderingAndExtensionTokens()
+	{
+		var home = new ItemTreePath(new RaiPath(AppContext.BaseDirectory), "RBVista26_201");
+		foreach (var row in Fixtures()["invalidRenditions"]!)
+		{
+			Assert.Throws<ArgumentException>(() => new ImageTreeFile(home, (string)row[0]!, (string)row[1]!));
+			Assert.Throws<ArgumentException>(() => new ItemTreeTextFile(home, (string)row[0]!, (string)row[1]!));
+		}
+	}
+
+	[Fact]
 	public void ExplicitHomeKeepsRepeatedBucketsAndNumericRendering()
 	{
 		var root = new RaiPath(AppContext.BaseDirectory) / "Show_201" / "Show_201";

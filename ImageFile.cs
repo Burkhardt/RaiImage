@@ -644,6 +644,15 @@ namespace RaiImage
 					var matches = new List<(RaiFile File, ImageFile Image)>();
 					foreach (var dirEntry in dirEntries)
 					{
+						// An explicit home already supplies the complete storage stem.
+						// Do not interpret a trailing _193 as a sequence or template.
+						if (this is ImageTreeFile { ExplicitHome: not null } && colorInfo == null)
+						{
+							if (ImageTreeUnicode.CanonicalEquals(dirEntry.Name, ItemId, StringComparison.OrdinalIgnoreCase)
+								&& string.Equals(extension, dirEntry.Ext, StringComparison.OrdinalIgnoreCase))
+								matches.Add((dirEntry, null));
+							continue;
+						}
 						var foundImage = new ImageFile(dirEntry.FullName, NamingConvention);
 
 						// 1. Matches ItemId (case-insensitive)
@@ -675,9 +684,9 @@ namespace RaiImage
 					if (matches.Count == 1)
 					{
 						var match = matches[0];
-						Ext = match.Image.Ext;
-						Color = match.Image.Color;
-						if (ImageNumber == NoImageNumber)
+						Ext = match.File.Ext;
+						Color = match.Image?.Color;
+						if (match.Image != null && ImageNumber == NoImageNumber)
 							ImageNumber = match.Image.ImageNumber;
 						if (this is ImageTreeFile resolvedTreeFile)
 							resolvedTreeFile.BindResolvedFile(match.File);
@@ -715,11 +724,11 @@ namespace RaiImage
 			: base(home.RootPath)
 		{
 			itemId = home.ItemId;
-			nameExt = ImageTreeUnicode.Normalize(rendering ?? string.Empty);
+			nameExt = ItemTreeTextFile.ValidateNameExt(rendering);
 			namingConvention = naming;
 			conventionActive = true;
 			name = Name;
-			Ext = ext;
+			Ext = string.IsNullOrEmpty(ext) ? string.Empty : ItemTreeTextFile.ValidateExtension(ext);
 		}
 
 		public ImageFile(RaiPath path, string name, string nameExt, string ext)
@@ -801,6 +810,7 @@ namespace RaiImage
 				return n;
 			}
 		}
+		internal ItemTreePath ExplicitHome { get; }
 		internal void BindResolvedFile(RaiFile file)
 		{
 			ArgumentNullException.ThrowIfNull(file);
@@ -925,6 +935,7 @@ namespace RaiImage
 			ImageNamingConvention naming = ImageNamingConvention.ItemTemplate)
 			: base(itemPath ?? throw new ArgumentNullException(nameof(itemPath)), nameExt, ext, naming)
 		{
+			ExplicitHome = itemPath;
 			Convention = itemPath.Convention;
 			// A subscriber root may itself end with the same bucket names.
 			base.Path = itemPath.RootPath;

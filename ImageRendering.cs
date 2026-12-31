@@ -616,6 +616,8 @@ namespace RaiImage
 		private ImageTreeFile CreateRenderingTarget(string renderingName, string ext)
 		{
 			var normalizedExt = TemplateSetting.NormalizeExtension(ext, TemplateSetting.DefaultFormat);
+			if (ExplicitHome != null)
+				return new ImageTreeFile(ExplicitHome, renderingName, normalizedExt, NamingConvention);
 			if (ImageNumber == NoImageNumber)
 				return new ImageTreeFile(Path, ItemId, renderingName, normalizedExt, Convention);
 
@@ -663,6 +665,8 @@ namespace RaiImage
 			if (string.IsNullOrWhiteSpace(normalizedExt)
 				|| normalizedExt.Any(character => !char.IsLetterOrDigit(character)))
 				throw new ArgumentException("Artifact extension must be one file-type token.", nameof(ext));
+			if (ExplicitHome != null)
+				return new ImageTreeFile(ExplicitHome, nameExt, normalizedExt, NamingConvention);
 			return new ImageTreeFile(Path, ItemId, nameExt, normalizedExt, Convention, NamingConvention);
 		}
 
