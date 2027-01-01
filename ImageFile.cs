@@ -65,8 +65,8 @@ namespace RaiImage
 		private ImageNamingConvention namingConvention = DefaultNamingConvention;
 		/// <summary>
 		/// True after the constructor has finished and the naming convention
-		/// governs the Name property. During construction, Parse() runs legacy
-		/// parsing regardless of the convention setting.
+		/// governs the Name property. Structured identifiers bypass legacy
+		/// camera and date substitutions.
 		/// </summary>
 		protected bool conventionActive;
 		public void ApplyNamingConvention()
@@ -407,7 +407,25 @@ namespace RaiImage
 			}
 			return string.Join("", array);
 		}
-		public static string EasyFileName(string pic, bool renameFile = false)
+		public static string EasyFileName(string pic, bool renameFile = false) =>
+			EasyFileName(pic, renameFile, ReadCameraModel);
+
+		private static string ReadCameraModel(string source)
+		{
+			string result = "";
+			try
+			{
+				return new ImageMagick().Identify("-ping -format \"%[exif:Model]\"", source, ref result) == 0
+					? result : "";
+			}
+			catch (Exception ex) when (ex is System.IO.IOException or System.ComponentModel.Win32Exception
+				or UnauthorizedAccessException or InvalidOperationException)
+			{
+				return "";
+			}
+		}
+
+		internal static string EasyFileName(string pic, bool renameFile, Func<string, string> cameraModel)
 		{
 			var sourceFile = new RaiFile(pic);
 			var sourceName = sourceFile.Name;
@@ -428,49 +446,14 @@ namespace RaiImage
 				imgFile.ImageNumber = 1;
 			if (string.IsNullOrEmpty(imgFile.Ext))
 				imgFile.Ext = "jpg";
-			if (IsWeakItemId(imgFile.ItemId) /*|| HasWeakOriginalPrefix(pic)*/)
+			if (string.Equals(itemName, "IMG", StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(itemName, "DSC", StringComparison.OrdinalIgnoreCase))
 			{
-				string exifModelResult = string.Empty;
-				try
-				{
-					var identifyFileName = imgFile.Exists() ? imgFile.FullName : new RaiFile(pic).FullName;
-					if (new ImageMagick().Identify("-ping -format \"%[exif:Model]\"", identifyFileName, ref exifModelResult) == 0
-						&& !string.IsNullOrWhiteSpace(exifModelResult))
-					{
-						var sanitizedModel = Regex.Replace(exifModelResult, "[^a-zA-Z0-9]", "");
-						if (!string.IsNullOrEmpty(sanitizedModel))
-							imgFile.ItemId = sanitizedModel;
-					}
-				}
-				catch
-				{
-				}
+				var model = Regex.Replace(cameraModel(sourceFile.FullName) ?? "", "[^a-zA-Z0-9]", "");
+				if (model.Length > 0)
+					imgFile.ItemId = model.Length > 11 ? model[^11..] : model;
 			}
-			if (imgFile.ItemId.Length < 4)
-			{
-				if (imgFile.ItemId.ToLower() == "img")
-				{
-					if (imgFile.ImageNumber > 100000)
-					{
-						imgFile.ItemId = (imgFile.ImageNumber / 100000).ToString();
-						imgFile.ImageNumber %= 100000;
-					}
-					else if (imgFile.ImageNumber > 10)
-					{
-						imgFile.ItemId += (imgFile.ImageNumber / 10).ToString();
-						imgFile.ImageNumber %= 10;
-					}
-					else imgFile.ItemId = nameof(Image);
-				}
-				else if (string.IsNullOrWhiteSpace(imgFile.ItemId))
-					imgFile.ItemId = "0";
-				if (Regex.IsMatch(imgFile.ItemId, "^[0-9]+$"))
-					while (imgFile.ItemId.Length < 4)
-						imgFile.ItemId = "0" + imgFile.ItemId;
-				else
-					while (imgFile.ItemId.Length < 4)
-						imgFile.ItemId += "0";
-			}
+			if (string.IsNullOrWhiteSpace(imgFile.ItemId)) imgFile.ItemId = "0";
 			if (renameFile)
 			{
 				var from = new RaiFile(pic);
@@ -497,20 +480,6 @@ namespace RaiImage
 				? (itemName, imageNumber)
 				: (sourceName, NoImageNumber);
 		}
-		private static bool IsWeakItemId(string itemId)
-		{
-			itemId ??= string.Empty;
-			var lower = itemId.ToLower();
-			return itemId.Length < 5 || lower == "img" || lower == "dsc";
-		}
-		/* unneccesary access to file system just for a filename that might not even be connected to a physical file instance (yet)
-		private static bool HasWeakOriginalPrefix(string pic)
-		{
-			var name = System.IO.Path.GetFileNameWithoutExtension(pic) ?? string.Empty;
-			return name.StartsWith("IMG", StringComparison.OrdinalIgnoreCase)
-				|| name.StartsWith("DSC", StringComparison.OrdinalIgnoreCase);
-		}
-		*/
 		/// <summary>
 		/// Parse the raw name string into structured components (legacy convention).
 		/// Handles camera/phone naming patterns, color codes, image numbers,
@@ -709,7 +678,7 @@ namespace RaiImage
 			itemId = string.Empty;
 			nameExt = string.Empty;
 			tileTemplate = string.Empty;
-			Parse();
+			if (naming != ImageNamingConvention.Structured) Parse();
 			namingConvention = naming;
 			conventionActive = true;
 			ApplyNamingConvention();

@@ -70,4 +70,7 @@
 		<Analyzer Include="$(NuGetPackageRoot)/raiguard.analyzer/4.6.7/analyzers/dotnet/cs/RaiGuard.Core.dll" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="RaiImage.Tests" />
+	</ItemGroup>
 </Project>
